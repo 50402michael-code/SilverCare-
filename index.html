@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" class="font-standard">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>銀髮族用藥與健康照護小幫手</title>
+    <!-- 引入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts 思源黑體 (Noto Sans TC) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        creamBg: '#FAF8F5',
+                        inkDark: '#1F2937',
+                        warmOrange: {
+                            50: '#FFFBEB',
+                            100: '#FEF3C7',
+                            500: '#D97706',
+                            600: '#EA580C',
+                            700: '#C2410C',
+                        },
+                        forestGreen: {
+                            50: '#F0FDF4',
+                            100: '#DCFCE7',
+                            600: '#15803D',
+                            700: '#166534',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================
+           銀髮友善字級設定：標準字 20px / 特大字 24px
+           使用 rem 等比縮放，確保標題 26px 以上、內文 20px 以上且不破版
+           ========================================================= */
+        html.font-standard {
+            font-size: 20px;
+        }
+        html.font-xlarge {
+            font-size: 24px;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #EAE6DF;
+            color: #1F2937;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* 按鈕點擊按壓回饋 */
+        .btn-press {
+            transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.97);
+        }
+
+        /* 隱藏數字輸入框預設微調箭頭 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* =========================================================
+           CSS 繪製藥丸外觀圖示（形狀 + 顏色 + 立體光澤與刻痕）
+           ========================================================= */
+        .pill-icon-base {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset -2px -3px 5px rgba(0, 0, 0, 0.18), inset 2px 2px 4px rgba(255, 255, 255, 0.75), 0 2px 4px rgba(0, 0, 0, 0.12);
+            border: 2px solid rgba(31, 41, 55, 0.25);
+            flex-shrink: 0;
+        }
+        /* 圓形藥錠 */
+        .pill-shape-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+        }
+        .pill-shape-circle::after {
+            content: '';
+            width: 70%;
+            height: 2px;
+            background: rgba(31, 41, 55, 0.22);
+            border-radius: 2px;
+        }
+        /* 橢圓藥錠 */
+        .pill-shape-oval {
+            width: 48px;
+            height: 28px;
+            border-radius: 9999px;
+        }
+        .pill-shape-oval::after {
+            content: '';
+            width: 2px;
+            height: 65%;
+            background: rgba(31, 41, 55, 0.22);
+        }
+        /* 膠囊 */
+        .pill-shape-capsule {
+            width: 50px;
+            height: 24px;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .pill-shape-capsule::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.38);
+            border-left: 1.5px solid rgba(31, 41, 55, 0.25);
+        }
+
+        /* 藥丸五種顏色 */
+        .pill-color-white  { background: linear-gradient(135deg, #FFFFFF 0%, #E5E7EB 100%); }
+        .pill-color-yellow { background: linear-gradient(135deg, #FDE047 0%, #EAB308 100%); }
+        .pill-color-pink   { background: linear-gradient(135deg, #F9A8D4 0%, #EC4899 100%); }
+        .pill-color-blue   { background: linear-gradient(135deg, #93C5FD 0%, #2563EB 100%); }
+        .pill-color-orange { background: linear-gradient(135deg, #FDBA74 0%, #EA580C 100%); }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+    <!-- =================================================================
+         主應用外框容器：手機滿版，桌面版置中最大寬度 600px 帶柔和陰影
+         ================================================================= -->
+    <div class="w-full max-w-[600px] min-h-screen bg-creamBg shadow-2xl border-x border-stone-300/80 flex flex-col relative">
+
+        <!-- =============================================================
+             頂部固定功能列：左側今日日期與星期，右側字體切換 + 紅色緊急聯絡卡
+             ============================================================= -->
+        <header class="sticky top-0 z-30 bg-creamBg/95 backdrop-blur-md border-b-2 border-stone-300 px-4 py-3 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- 左側日期與星期 -->
+                <div class="min-w-0">
+                    <span class="inline-block text-[0.7rem] font-black text-warmOrange-700 bg-warmOrange-100 px-2.5 py-0.5 rounded-lg mb-0.5">
+                        銀髮照護小幫手
+                    </span>
+                    <h1 id="header-date-display" class="text-[1.3rem] font-black text-inkDark leading-tight">
+                        載入日期中...
+                    </h1>
+                </div>
+
+                <!-- 右側兩個大按鈕：字體切換 & 紅色緊急聯絡卡 -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btn-toggle-font" onclick="toggleFontSize()" aria-label="切換標準或特大字體"
+                        class="btn-press min-h-[56px] px-3.5 rounded-2xl bg-white border-2 border-inkDark text-inkDark font-black text-[0.8rem] shadow-sm flex items-center gap-1">
+                        <span>🔍</span>
+                        <span id="font-toggle-label">特大字</span>
+                    </button>
+
+                    <button onclick="openEmergencyModal()" aria-label="開啟緊急聯絡卡"
+                        class="btn-press min-h-[56px] px-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-black text-[0.8rem] shadow-md flex items-center gap-1.5 border-2 border-red-800">
+                        <span>🆘</span>
+                        <span>緊急聯絡卡</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- =============================================================
+             主內容區 (預留底部導覽列高度 pb-32)
+             ============================================================= -->
+        <main class="flex-1 px-4 pt-4 pb-32 space-y-5">
+
+            <!-- =========================================================
+                 分頁一：今日用藥（含語音播報、6杯喝水集點、藥丸外觀打卡）
+                 ========================================================= -->
+            <section id="tab-meds" class="space-y-5">
+
+                <!-- 1. 超大語音播報按鈕：聽聽今天要吃什麼藥 -->
+                <button onclick="speakTodayMedsAndWater()"
+                    class="btn-press w-full min-h-[64px] px-4 py-3 rounded-2xl bg-warmOrange-600 hover:bg-warmOrange-700 text-white font-black text-[1.05rem] shadow-lg flex items-center justify-center gap-2.5">
+                    <svg class="w-7 h-7 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                    </svg>
+                    <span>🔊 聽聽今天要吃什麼藥</span>
+                </button>
+
+                <!-- 2. 每日喝水集點條（6 個大水杯按鈕，目標 1800cc） -->
+                <div class="bg-white border-2 border-sky-300 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-[1.3rem] font-black text-inkDark flex items-center gap-1.5">
+                            <span>💧 每日喝水集點</span>
+                        </h2>
+                        <span id="water-progress-badge" class="px-3 py-1 rounded-xl bg-sky-100 text-sky-900 font-black text-[0.8rem]">
+                            已喝 0 / 6 杯 (0cc)
+                        </span>
+                    </div>
+                    <p class="text-[0.85rem] font-bold text-stone-600">
+                        每杯 300cc，目標 1800cc。喝完一杯就點一下水杯集點！
+                    </p>
+                    <div id="water-cups-grid" class="grid grid-cols-3 gap-2.5 pt-1">
+                        <!-- 由 JS 動態渲染 6 個大水杯按鈕 -->
+                    </div>
+                </div>
+
+                <!-- 3. 今日服藥進度與新增藥品按鈕 -->
+                <div class="bg-white border-2 border-stone-300 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-[1.3rem] font-black text-inkDark">💊 今日用藥清單</h2>
+                        <span id="med-progress-badge" class="text-[0.8rem] font-black px-3 py-1 rounded-xl bg-forestGreen-100 text-forestGreen-700">
+                            已完成 0 / 3 項
+                        </span>
+                    </div>
+                    <div class="w-full h-4 bg-stone-200 rounded-full overflow-hidden">
+                        <div id="med-progress-bar" class="h-full bg-forestGreen-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <button onclick="openAddMedModal()"
+                        class="btn-press w-full min-h-[58px] rounded-2xl bg-warmOrange-50 hover:bg-warmOrange-100 border-2 border-warmOrange-600 text-warmOrange-700 font-black text-[0.95rem] flex items-center justify-center gap-2">
+                        <span class="text-[1.25rem]">＋</span> 新增藥品提醒
+                    </button>
+                </div>
+
+                <!-- 4. 依時段分類顯示藥品卡片（含 CSS 繪製外觀圖示） -->
+                <div id="med-groups-container" class="space-y-6">
+                    <!-- 由 JS 動態生成：早上飯後、中午飯後、晚上飯後、睡前 -->
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 分頁二：健康量測（量血壓、測血糖、量體重）
+                 ========================================================= -->
+            <section id="tab-measure" class="hidden space-y-5">
+                <h2 class="text-[1.35rem] font-black text-inkDark px-1">❤️ 記錄今日健康數值</h2>
+
+                <!-- 頂部三大切換按鈕：量血壓 / 測血糖 / 量體重 -->
+                <div class="grid grid-cols-3 gap-2" role="tablist">
+                    <button id="subtab-btn-bp" onclick="switchMeasureMode('bp')"
+                        class="btn-press min-h-[64px] px-2 rounded-2xl font-black text-[0.9rem] border-2 flex flex-col items-center justify-center shadow-sm">
+                        <span>❤️</span>
+                        <span>量血壓</span>
+                    </button>
+                    <button id="subtab-btn-bs" onclick="switchMeasureMode('bs')"
+                        class="btn-press min-h-[64px] px-2 rounded-2xl font-black text-[0.9rem] border-2 flex flex-col items-center justify-center shadow-sm">
+                        <span>🩸</span>
+                        <span>測血糖</span>
+                    </button>
+                    <button id="subtab-btn-wt" onclick="switchMeasureMode('wt')"
+                        class="btn-press min-h-[64px] px-2 rounded-2xl font-black text-[0.9rem] border-2 flex flex-col items-center justify-center shadow-sm">
+                        <span>⚖️</span>
+                        <span>量體重</span>
+                    </button>
+                </div>
+
+                <!-- 模式 A：量血壓表單 -->
+                <div id="measure-panel-bp" class="bg-white border-2 border-stone-300 rounded-2xl p-5 shadow-sm space-y-4">
+                    <div>
+                        <label for="input-sys" class="block font-black text-[0.95rem] text-inkDark mb-1.5">
+                            1. 收縮壓（高壓）<span class="text-[0.8rem] font-bold text-stone-600">mmHg</span>
+                        </label>
+                        <input id="input-sys" type="number" inputmode="numeric" placeholder="例如：118"
+                            class="w-full min-h-[64px] px-4 rounded-2xl border-2 border-stone-400 focus:border-warmOrange-600 focus:outline-none text-[1.4rem] font-black text-inkDark bg-creamBg">
+                    </div>
+
+                    <div>
+                        <label for="input-dia" class="block font-black text-[0.95rem] text-inkDark mb-1.5">
+                            2. 舒張壓（低壓）<span class="text-[0.8rem] font-bold text-stone-600">mmHg</span>
+                        </label>
+                        <input id="input-dia" type="number" inputmode="numeric" placeholder="例如：76"
+                            class="w-full min-h-[64px] px-4 rounded-2xl border-2 border-stone-400 focus:border-warmOrange-600 focus:outline-none text-[1.4rem] font-black text-inkDark bg-creamBg">
+                    </div>
+
+                    <div>
+                        <label for="input-pulse" class="block font-black text-[0.95rem] text-inkDark mb-1.5">
+                            3. 脈搏（心跳）<span class="text-[0.8rem] font-bold text-stone-600">次/分</span>
+                        </label>
+                        <input id="input-pulse" type="number" inputmode="numeric" placeholder="例如：72"
+                            class="w-full min-h-[64px] px-4 rounded-2xl border-2 border-stone-400 focus:border-warmOrange-600 focus:outline-none text-[1.4rem] font-black text-inkDark bg-creamBg">
+                    </div>
+
+                    <button onclick="saveBloodPressure()"
+                        class="btn-press w-full min-h-[64px] mt-2 rounded-2xl bg-forestGreen-600 hover:bg-forestGreen-700 text-white font-black text-[1.05rem] shadow-lg flex items-center justify-center gap-2">
+                        <span>💾 儲存血壓紀錄</span>
+                    </button>
+                </div>
+
+                <!-- 模式 B：測血糖表單 -->
+                <div id="measure-panel-bs" class="hidden bg-white border-2 border-stone-300 rounded-2xl p-5 shadow-sm space-y-4">
+                    <div>
+                        <span class="block font-black text-[0.95rem] text-inkDark mb-2">1. 請選擇測量時機：</span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" id="bs-timing-fasting" onclick="selectSugarTiming('飯前空腹')"
+                                class="btn-press min-h-[60px] px-3 rounded-2xl border-2 font-black text-[0.9rem] flex items-center justify-center text-center">
+                                🌅 飯前空腹
+                            </button>
+                            <button type="button" id="bs-timing-after" onclick="selectSugarTiming('飯後兩小時')"
+                                class="btn-press min-h-[60px] px-3 rounded-2xl border-2 font-black text-[0.9rem] flex items-center justify-center text-center">
+                                🍚 飯後兩小時
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="input-sugar" class="block font-black text-[0.95rem] text-inkDark mb-1.5">
+                            2. 輸入血糖數值 <span class="text-[0.8rem] font-bold text-stone-600">mg/dL</span>
+                        </label>
+                        <input id="input-sugar" type="number" inputmode="numeric" placeholder="例如：96"
+                            class="w-full min-h-[64px] px-4 rounded-2xl border-2 border-stone-400 focus:border-warmOrange-600 focus:outline-none text-[1.4rem] font-black text-inkDark bg-creamBg">
+                    </div>
+
+                    <button onclick="saveBloodSugar()"
+                        class="btn-press w-full min-h-[64px] mt-2 rounded-2xl bg-forestGreen-600 hover:bg-forestGreen-700 text-white font-black text-[1.05rem] shadow-lg flex items-center justify-center gap-2">
+                        <span>💾 儲存血糖紀錄</span>
+                    </button>
+                </div>
+
+                <!-- 模式 C：量體重表單 -->
+                <div id="measure-panel-wt" class="hidden bg-white border-2 border-stone-300 rounded-2xl p-5 shadow-sm space-y-4">
+                    <div>
+                        <label for="input-weight" class="block font-black text-[0.95rem] text-inkDark mb-1.5">
+                            輸入今日體重 <span class="text-[0.8rem] font-bold text-stone-600">單位：公斤 (kg)</span>
+                        </label>
+                        <input id="input-weight" type="number" inputmode="decimal" step="0.1" placeholder="例如：62.5"
+                            class="w-full min-h-[64px] px-4 rounded-2xl border-2 border-stone-400 focus:border-warmOrange-600 focus:outline-none text-[1.4rem] font-black text-inkDark bg-creamBg">
+                    </div>
+
+                    <button onclick="saveWeight()"
+                        class="btn-press w-full min-h-[64px] mt-2 rounded-2xl bg-forestGreen-600 hover:bg-forestGreen-700 text-white font-black text-[1.05rem] shadow-lg flex items-center justify-center gap-2">
+                        <span>💾 儲存體重紀錄</span>
+                    </button>
+                </div>
+
+                <!-- 白話文健康燈號提示結果大卡片 -->
+                <div id="measure-result-card" class="hidden rounded-2xl p-5 border-2 shadow-md space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="measure-result-badge" class="px-3 py-1 rounded-xl text-[0.85rem] font-black">
+                            健康燈號
+                        </span>
+                        <button onclick="speakLatestResult()" class="btn-press min-h-[56px] px-3.5 rounded-2xl bg-white/90 border border-stone-300 text-inkDark font-black text-[0.8rem]">
+                            🔊 念給我聽
+                        </button>
+                    </div>
+                    <p id="measure-result-values" class="text-[1.1rem] font-black text-inkDark pt-1"></p>
+                    <p id="measure-result-advice" class="text-[0.95rem] font-bold leading-relaxed"></p>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 分頁三：紀錄與回診（回診倒數、7日血壓趨勢圖、LINE報告、備份）
+                 ========================================================= -->
+            <section id="tab-records" class="hidden space-y-5">
+                <h2 class="text-[1.35rem] font-black text-inkDark px-1">📋 紀錄與回診小幫手</h2>
+
+                <!-- 1. 下次回診倒數卡片 -->
+                <div class="bg-amber-50 border-2 border-warmOrange-600 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-[1.15rem] font-black text-inkDark flex items-center gap-1.5">
+                            <span>🏥 下次回診提醒</span>
+                        </h3>
+                        <button onclick="toggleFollowupEdit()" id="btn-edit-followup"
+                            class="btn-press min-h-[56px] px-3.5 rounded-2xl bg-white border-2 border-warmOrange-600 text-warmOrange-700 font-black text-[0.8rem]">
+                            ✏️ 修改回診日
+                        </button>
+                    </div>
+
+                    <!-- 倒數顯示區 -->
+                    <div id="followup-display-box" class="bg-white rounded-2xl p-4 border border-amber-300 flex items-center justify-between gap-3">
+                        <div>
+                            <div id="followup-dept-text" class="text-[1.1rem] font-black text-inkDark">心臟內科</div>
+                            <div id="followup-date-text" class="text-[0.85rem] font-bold text-stone-600 mt-0.5">日期：尚未設定</div>
+                        </div>
+                        <div id="followup-countdown-badge" class="px-4 py-2.5 rounded-2xl bg-warmOrange-600 text-white font-black text-[0.95rem] text-center shrink-0">
+                            尚未設定
+                        </div>
+                    </div>
+
+                    <!-- 編輯回診表單（預設隱藏） -->
+                    <div id="followup-edit-form" class="hidden bg-white rounded-2xl p-4 border border-amber-300 space-y-3">
+                        <div>
+                            <label for="input-followup-dept" class="block text-[0.85rem] font-black text-inkDark mb-1">看診科別與醫院</label>
+                            <input id="input-followup-dept" type="text" placeholder="例如：心臟內科（成大醫院）"
+                                class="w-full min-h-[56px] px-3.5 rounded-xl border-2 border-stone-400 font-bold text-[0.95rem]">
+                        </div>
+                        <div>
+                            <label for="input-followup-date" class="block text-[0.85rem] font-black text-inkDark mb-1">選擇回診日期</label>
+                            <input id="input-followup-date" type="date"
+                                class="w-full min-h-[56px] px-3.5 rounded-xl border-2 border-stone-400 font-bold text-[0.95rem]">
+                        </div>
+                        <button onclick="saveFollowupSetting()"
+                            class="btn-press w-full min-h-[56px] rounded-xl bg-forestGreen-600 text-white font-black text-[0.95rem]">
+                            ✓ 儲存回診日期
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. 純 HTML/CSS 繪製近 7 日血壓趨勢視覺圖（收縮壓 / 舒張壓雙長條） -->
+                <div class="bg-white border-2 border-stone-300 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-[1.15rem] font-black text-inkDark">📈 近 7 日血壓趨勢圖</h3>
+                        <div class="flex items-center gap-3 text-[0.75rem] font-bold">
+                            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-xs bg-forestGreen-600 inline-block"></i>正常</span>
+                            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-xs bg-warmOrange-600 inline-block"></i>偏高超標</span>
+                        </div>
+                    </div>
+                    <p class="text-[0.8rem] font-bold text-stone-600">
+                        左柱為「收縮壓(高壓)」，右柱為「舒張壓(低壓)」，回診時可直接給醫師參考：
+                    </p>
+
+                    <!-- 純 HTML/CSS 雙長條圖容器 -->
+                    <div id="bp-7day-chart" class="bg-creamBg border border-stone-200 rounded-2xl p-3 pt-6">
+                        <!-- 由 JS 動態生成 7 天雙長條 -->
+                    </div>
+                </div>
+
+                <!-- 3. 一鍵複製今日報告（傳給家人 LINE） -->
+                <div class="bg-forestGreen-50 border-2 border-forestGreen-600 rounded-2xl p-4 shadow-sm space-y-3">
+                    <p class="text-[0.9rem] font-bold text-forestGreen-700 leading-snug">
+                        按下方綠色大按鈕，自動把今天的吃藥進度、喝水杯數與最新量測數值複製起來，直接貼到 LINE 傳給家人！
+                    </p>
+                    <button onclick="copyTodayReportForLine()"
+                        class="btn-press w-full min-h-[68px] px-4 py-3 rounded-2xl bg-forestGreen-600 hover:bg-forestGreen-700 text-white font-black text-[1.05rem] shadow-lg flex items-center justify-center gap-2.5">
+                        <span>📋 一鍵複製今日報告（傳給家人 LINE）</span>
+                    </button>
+                </div>
+
+                <!-- 4. 近 7 日詳細紀錄明細 -->
+                <div class="space-y-3">
+                    <h3 class="text-[1.15rem] font-black text-inkDark px-1">🗓️ 近 7 日量測與服藥明細</h3>
+                    <div id="seven-day-timeline" class="space-y-3">
+                        <!-- 由 JS 動態生成 -->
+                    </div>
+                </div>
+
+                <!-- 5. 資料管理：匯出備份檔 (JSON) 與重置範例資料 -->
+                <div class="bg-white border-2 border-stone-300 rounded-2xl p-4 shadow-sm space-y-3">
+                    <h3 class="text-[1.1rem] font-black text-inkDark">⚙️ 資料備份與管理</h3>
+                    <button onclick="exportJsonBackup()"
+                        class="btn-press w-full min-h-[58px] px-4 rounded-2xl bg-warmOrange-600 hover:bg-warmOrange-700 text-white font-black text-[0.95rem] shadow flex items-center justify-center gap-2">
+                        <span>💾 匯出備份檔（JSON）</span>
+                    </button>
+                    <button onclick="confirmResetDemoData()"
+                        class="btn-press w-full min-h-[58px] px-4 rounded-2xl bg-stone-100 hover:bg-red-50 border-2 border-stone-400 hover:border-red-600 text-stone-800 hover:text-red-700 font-black text-[0.95rem] flex items-center justify-center gap-2">
+                        <span>🔄 重置範例資料</span>
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- =============================================================
+             底部三大導覽分頁（固定於底部，最大寬度 600px，超大圖示與文字）
+             ============================================================= -->
+        <nav aria-label="主要功能切換"
+            class="fixed bottom-0 w-full max-w-[600px] bg-white border-t-2 border-stone-300 px-2.5 py-2 grid grid-cols-3 gap-2 z-40 shadow-[0_-6px_20px_rgba(0,0,0,0.08)]">
+            <button id="nav-btn-meds" onclick="switchTab('meds')"
+                class="btn-press min-h-[68px] rounded-2xl flex flex-col items-center justify-center gap-0.5 font-black text-[0.85rem]">
+                <span class="text-[1.35rem] leading-none">💊</span>
+                <span>今日用藥</span>
+            </button>
+
+            <button id="nav-btn-measure" onclick="switchTab('measure')"
+                class="btn-press min-h-[68px] rounded-2xl flex flex-col items-center justify-center gap-0.5 font-black text-[0.85rem]">
+                <span class="text-[1.35rem] leading-none">❤️</span>
+                <span>健康量測</span>
+            </button>
+
+            <button id="nav-btn-records" onclick="switchTab('records')"
+                class="btn-press min-h-[68px] rounded-2xl flex flex-col items-center justify-center gap-0.5 font-black text-[0.85rem]">
+                <span class="text-[1.35rem] leading-none">🏥</span>
+                <span>紀錄與回診</span>
+            </button>
+        </nav>
+
+        <!-- =============================================================
+             全域彈窗 1：一鍵撥號緊急聯絡卡（姓名、血型、過敏史 + 2位聯絡人 tel: 撥號）
+             ============================================================= -->
+        <div id="emergency-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3">
+            <div class="bg-creamBg border-4 border-red-600 w-full max-w-[560px] rounded-3xl p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+                <!-- 頂部標題與關閉 -->
+                <div class="flex items-center justify-between border-b-2 border-red-200 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[1.5rem]">🆘</span>
+                        <h2 class="text-[1.35rem] font-black text-red-700">緊急聯絡卡</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleEmergencyEditMode()" id="btn-toggle-ec-edit"
+                            class="btn-press min-h-[56px] px-3.5 rounded-2xl bg-white border-2 border-inkDark text-inkDark font-black text-[0.8rem]">
+                            ✏️ 編輯資料
+                        </button>
+                        <button onclick="closeEmergencyModal()" aria-label="關閉緊急聯絡卡"
+                            class="btn-press min-h-[56px] min-w-[56px] rounded-2xl bg-stone-200 text-inkDark font-black text-[1.1rem]">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 檢視模式：顯示個人醫療資訊 + 2 位超大一鍵撥打電話按鈕 -->
+                <div id="emergency-view-panel" class="space-y-4">
+                    <!-- 個人基本醫療資訊卡 -->
+                    <div class="bg-white border-2 border-stone-300 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+                            <span class="text-[0.85rem] font-bold text-stone-600">長輩姓名</span>
+                            <span id="ec-view-name" class="text-[1.15rem] font-black text-inkDark">陳林秀英</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+                            <span class="text-[0.85rem] font-bold text-stone-600">血型</span>
+                            <span id="ec-view-blood" class="text-[1.15rem] font-black text-red-700 bg-red-50 px-3 py-0.5 rounded-lg">O 型</span>
+                        </div>
+                        <div>
+                            <span class="block text-[0.85rem] font-bold text-stone-600 mb-1">藥物過敏史（給醫護人員看）</span>
+                            <div id="ec-view-allergy" class="text-[1rem] font-black text-red-800 bg-red-50 border border-red-200 p-2.5 rounded-xl">
+                                盤尼西林過敏
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2 位緊急聯絡人一鍵撥號區 -->
+                    <div class="space-y-3">
+                        <h3 class="text-[1.05rem] font-black text-inkDark px-1">📞 點擊綠色按鈕直接撥打電話：</h3>
+                        
+                        <!-- 聯絡人 1 -->
+                        <div class="bg-white border-2 border-forestGreen-600 rounded-2xl p-4 shadow-xs space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span id="ec-view-c1-role" class="text-[1.05rem] font-black text-inkDark">大兒子（陳志明）</span>
+                                <span id="ec-view-c1-phone-label" class="text-[0.9rem] font-bold text-stone-600">0912-345-678</span>
+                            </div>
+                            <a id="ec-view-c1-tel" href="tel:0912345678"
+                                class="btn-press w-full min-h-[64px] rounded-2xl bg-forestGreen-600 hover:bg-forestGreen-700 text-white font-black text-[1.1rem] shadow-md flex items-center justify-center gap-2">
+                                <span>📞 一鍵撥打電話</span>
+                            </a>
+                        </div>
+
+                        <!-- 聯絡人 2 -->
+                        <div class="bg-white border-2 border-forestGreen-600 rounded-2xl p-4 shadow-xs space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span id="ec-view-c2-role" class="text-[1.05rem] font-black text-inkDark">小女兒（陳雅婷）</span>
+                                <span id="ec-view-c2-phone-label" class="text-[0.9rem] font-bold text-stone-600">0922-888-999</span>
+                            </div>
+                            <a id="ec-view-c2-tel" href="tel:0922888999"
+                                class="btn-press w-full min-h-[64px] rounded-2xl bg-forestGreen-600 hover:bg-forestGreen-700 text-white font-black text-[1.1rem] shadow-md flex items-center justify-center gap-2">
+                                <span>📞 一鍵撥打電話</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 編輯模式：修改姓名、血型、藥物過敏史與 2 位聯絡人 -->
+                <div id="emergency-edit-panel" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-[0.85rem] font-black text-inkDark mb-1">長輩姓名</label>
+                        <input id="ec-input-name" type="text" class="w-full min-h-[56px] px-3.5 rounded-xl border-2 border-stone-400 font-bold bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[0.85rem] font-black text-inkDark mb-1">血型（例如：A型、B型、O型、AB型）</label>
+                        <input id="ec-input-blood" type="text" class="w-full min-h-[56px] px-3.5 rounded-xl border-2 border-stone-400 font-bold bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[0.85rem] font-black text-inkDark mb-1">藥物過敏史</label>
+                        <input id="ec-input-allergy" type="text" placeholder="若無請填寫：無" class="w-full min-h-[56px] px-3.5 rounded-xl border-2 border-stone-400 font-bold bg-white">
+                    </div>
+                    <div class="p-3 rounded-2xl bg-stone-200/70 space-y-2.5">
+                        <div class="font-black text-[0.9rem] text-inkDark">緊急聯絡人 1</div>
+                        <input id="ec-input-c1-role" type="text" placeholder="稱謂與姓名，如：大兒子（陳志明）" class="w-full min-h-[56px] px-3.5 rounded-xl border-2 border-stone-400 font-bold bg-white">
+                        <input id="ec-input-c1-phone" type="tel" inputmode="tel" placeholder="電話號碼，如：0912345678" class="w-full min-h-[56px] px-3.5 rounded-xl border-2 border-stone-400 font-bold bg-white">
+                    </div>
+                    <div class="p-3 rounded-2xl bg-stone-200/70 space-y-2.5">
+                        <div class="font-black text-[0.9rem] text-inkDark">緊急聯絡人 2</div>
+                        <input id="ec-input-c2-role" type="text" placeholder="稱謂與姓名，如：女兒（陳雅婷）" class="w-full min-h-[56px] px-3.5 rounded-xl border-2 border-stone-400 font-bold bg-white">
+                        <input id="ec-input-c2-phone" type="tel" inputmode="tel" placeholder="電話號碼，如：0922888999" class="w-full min-h-[56px] px-3.5 rounded-xl border-2 border-stone-400 font-bold bg-white">
+                    </div>
+                    <button onclick="saveEmergencyCard()"
+                        class="btn-press w-full min-h-[60px] rounded-2xl bg-forestGreen-600 text-white font-black text-[1rem] shadow-md">
+                        ✓ 儲存緊急聯絡卡
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================================
+             全域彈窗 2：新增藥品表單（含顏色與形狀大按鈕選擇器 + 即時預覽）
+             ============================================================= -->
+        <div id="add-med-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+            <div class="bg-creamBg border-2 border-inkDark w-full max-w-[550px] rounded-3xl p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b-2 border-stone-200 pb-3">
+                    <h3 class="text-[1.3rem] font-black text-inkDark">＋ 新增藥品提醒</h3>
+                    <button onclick="closeAddMedModal()" aria-label="關閉視窗"
+                        class="btn-press min-h-[56px] min-w-[56px] rounded-2xl bg-stone-200 text-inkDark font-black text-[1.1rem]">
+                        ✕
+                    </button>
+                </div>
+
+                <!-- 藥丸外觀即時預覽區 -->
+                <div class="bg-white border-2 border-stone-300 rounded-2xl p-3.5 flex items-center justify-between">
+                    <span class="text-[0.9rem] font-black text-stone-700">藥丸外觀預覽：</span>
+                    <div class="flex items-center gap-3">
+                        <span id="new-med-preview-pill" class="pill-icon-base pill-shape-circle pill-color-white"></span>
+                        <span id="new-med-preview-label" class="text-[0.85rem] font-black text-inkDark">白色・圓形</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="new-med-name" class="block font-black text-[0.95rem] text-inkDark mb-1">
+                            1. 藥品名稱（必填）
+                        </label>
+                        <input id="new-med-name" type="text" placeholder="例如：降血糖藥、鈣片"
+                            class="w-full min-h-[58px] px-4 rounded-2xl border-2 border-stone-400 focus:border-warmOrange-600 focus:outline-none text-[1rem] font-bold bg-white">
+                    </div>
+
+                    <div>
+                        <label for="new-med-dose" class="block font-black text-[0.95rem] text-inkDark mb-1">
+                            2. 每次服用劑量
+                        </label>
+                        <input id="new-med-dose" type="text" placeholder="例如：1顆、半顆"
+                            class="w-full min-h-[58px] px-4 rounded-2xl border-2 border-stone-400 focus:border-warmOrange-600 focus:outline-none text-[1rem] font-bold bg-white">
+                    </div>
+
+                    <div>
+                        <span class="block font-black text-[0.95rem] text-inkDark mb-1.5">3. 選擇服用時段：</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="selectNewMedPeriod('早上飯後')" data-period="早上飯後"
+                                class="period-choice-btn btn-press min-h-[56px] rounded-2xl border-2 font-black text-[0.85rem]">
+                                🌅 早上飯後
+                            </button>
+                            <button type="button" onclick="selectNewMedPeriod('中午飯後')" data-period="中午飯後"
+                                class="period-choice-btn btn-press min-h-[56px] rounded-2xl border-2 font-black text-[0.85rem]">
+                                ☀️ 中午飯後
+                            </button>
+                            <button type="button" onclick="selectNewMedPeriod('晚上飯後')" data-period="晚上飯後"
+                                class="period-choice-btn btn-press min-h-[56px] rounded-2xl border-2 font-black text-[0.85rem]">
+                                🌇 晚上飯後
+                            </button>
+                            <button type="button" onclick="selectNewMedPeriod('睡前')" data-period="睡前"
+                                class="period-choice-btn btn-press min-h-[56px] rounded-2xl border-2 font-black text-[0.85rem]">
+                                🌙 睡前
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 選擇藥丸顏色（白、黃、粉紅、藍、橘） -->
+                    <div>
+                        <span class="block font-black text-[0.95rem] text-inkDark mb-1.5">4. 點選藥丸顏色：</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectNewMedColor('white')" data-color="white"
+                                class="color-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 font-black text-[0.85rem] flex items-center justify-center gap-1.5">
+                                <span class="w-5 h-5 rounded-full bg-white border border-stone-400 inline-block"></span>白色
+                            </button>
+                            <button type="button" onclick="selectNewMedColor('yellow')" data-color="yellow"
+                                class="color-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 font-black text-[0.85rem] flex items-center justify-center gap-1.5">
+                                <span class="w-5 h-5 rounded-full bg-yellow-400 border border-stone-400 inline-block"></span>黃色
+                            </button>
+                            <button type="button" onclick="selectNewMedColor('pink')" data-color="pink"
+                                class="color-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 font-black text-[0.85rem] flex items-center justify-center gap-1.5">
+                                <span class="w-5 h-5 rounded-full bg-pink-400 border border-stone-400 inline-block"></span>粉紅
+                            </button>
+                            <button type="button" onclick="selectNewMedColor('blue')" data-color="blue"
+                                class="color-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 font-black text-[0.85rem] flex items-center justify-center gap-1.5">
+                                <span class="w-5 h-5 rounded-full bg-blue-500 border border-stone-400 inline-block"></span>藍色
+                            </button>
+                            <button type="button" onclick="selectNewMedColor('orange')" data-color="orange"
+                                class="color-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 font-black text-[0.85rem] flex items-center justify-center gap-1.5">
+                                <span class="w-5 h-5 rounded-full bg-orange-500 border border-stone-400 inline-block"></span>橘色
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 選擇藥丸形狀（圓形、橢圓、膠囊） -->
+                    <div>
+                        <span class="block font-black text-[0.95rem] text-inkDark mb-1.5">5. 點選藥丸形狀：</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectNewMedShape('circle')" data-shape="circle"
+                                class="shape-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 font-black text-[0.85rem]">
+                                ⚪ 圓形
+                            </button>
+                            <button type="button" onclick="selectNewMedShape('oval')" data-shape="oval"
+                                class="shape-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 font-black text-[0.85rem]">
+                                🥚 橢圓
+                            </button>
+                            <button type="button" onclick="selectNewMedShape('capsule')" data-shape="capsule"
+                                class="shape-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 font-black text-[0.85rem]">
+                                💊 膠囊
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="closeAddMedModal()"
+                        class="btn-press min-h-[60px] rounded-2xl bg-white border-2 border-stone-400 text-inkDark font-black text-[0.95rem]">
+                        取消
+                    </button>
+                    <button onclick="submitNewMed()"
+                        class="btn-press min-h-[60px] rounded-2xl bg-forestGreen-600 hover:bg-forestGreen-700 text-white font-black text-[0.95rem] shadow-md">
+                        ✓ 確認新增
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================================
+             全域彈窗 3：二次防呆確認 Modal（高對比大按鈕）
+             ============================================================= -->
+        <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-creamBg border-2 border-inkDark w-full max-w-[520px] rounded-3xl p-6 shadow-2xl space-y-5">
+                <h3 id="confirm-modal-title" class="text-[1.3rem] font-black text-inkDark">請確認</h3>
+                <p id="confirm-modal-body" class="text-[1rem] font-bold text-stone-700 leading-relaxed"></p>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="closeConfirmModal()"
+                        class="btn-press min-h-[60px] rounded-2xl bg-white border-2 border-stone-400 text-inkDark font-black text-[0.95rem]">
+                        先不要
+                    </button>
+                    <button id="confirm-modal-ok"
+                        class="btn-press min-h-[60px] rounded-2xl bg-warmOrange-600 text-white font-black text-[0.95rem] shadow">
+                        確定執行
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================================
+             高對比大型非阻塞提示橫幅 (Toast Banner)
+             ============================================================= -->
+        <div id="toast-box" class="hidden fixed top-4 left-1/2 -translate-x-1/2 w-[92%] max-w-[560px] z-50 bg-inkDark text-white border-2 border-amber-400 rounded-2xl p-4 shadow-2xl flex items-center gap-3">
+            <span id="toast-icon" class="text-[1.4rem] shrink-0">✅</span>
+            <p id="toast-msg" class="font-black text-[0.95rem] leading-snug flex-1"></p>
+        </div>
+
+    </div>
+
+    <!-- =================================================================
+         核心應用程式腳本 (原生 JavaScript + localStorage + SpeechSynthesis)
+         ================================================================= -->
+    <script>
+        // -------------------------------------------------------------
+        // 1. localStorage 儲存鍵值與常數設定
+        // -------------------------------------------------------------
+        const STORAGE_KEYS = {
+            FONT_MODE: 'sc_care_font_mode',
+            LAST_DATE: 'sc_care_last_date',
+            MEDICATIONS: 'sc_care_medications',
+            WATER_CUPS: 'sc_care_water_cups',      // [bool, bool, bool, bool, bool, bool]
+            MEASUREMENTS: 'sc_care_measurements',
+            FOLLOWUP: 'sc_care_followup',          // { dept, date }
+            EMERGENCY: 'sc_care_emergency'         // { name, blood, allergy, c1Role, c1Phone, c2Role, c2Phone }
+        };
+
+        const PERIOD_ORDER = ['早上飯後', '中午飯後', '晚上飯後', '睡前'];
+        const PERIOD_ICONS = {
+            '早上飯後': '🌅',
+            '中午飯後': '☀️',
+            '晚上飯後': '🌇',
+            '睡前': '🌙'
+        };
+
+        const COLOR_LABELS = {
+            white: '白色',
+            yellow: '黃色',
+            pink: '粉紅色',
+            blue: '藍色',
+            orange: '橘色'
+        };
+
+        const SHAPE_LABELS = {
+            circle: '圓形',
+            oval: '橢圓',
+            capsule: '膠囊'
+        };
+
+        // 首次開啟內建 3 筆台灣長輩常見藥物範例（含顏色與形狀）
+        const DEFAULT_MEDICATIONS = [
+            { id: 'med-1', name: '脈優錠（降血壓藥）', dose: '1顆', period: '早上飯後', color: 'white', shape: 'circle', taken: false, takenTime: '' },
+            { id: 'med-2', name: '維他命D3（補鈣強骨）', dose: '1顆', period: '中午飯後', color: 'yellow', shape: 'oval', taken: false, takenTime: '' },
+            { id: 'med-3', name: '深海魚油（心血管保健）', dose: '2顆', period: '晚上飯後', color: 'orange', shape: 'capsule', taken: false, takenTime: '' }
+        ];
+
+        const DEFAULT_EMERGENCY = {
+            name: '陳林秀英',
+            blood: 'O 型',
+            allergy: '盤尼西林（Penicillin）藥物過敏',
+            c1Role: '大兒子（陳志明）',
+            c1Phone: '0912345678',
+            c2Role: '小女兒（陳雅婷）',
+            c2Phone: '0922888999'
+        };
+
+        // 全域狀態變數
+        let currentTab = 'meds';
+        let currentMeasureMode = 'bp';
+        let selectedSugarTiming = '飯前空腹';
+        let selectedNewMedPeriod = '早上飯後';
+        let selectedNewMedColor = 'white';
+        let selectedNewMedShape = 'circle';
+        let latestResultTextForSpeech = '';
+        let toastTimer = null;
+
+        // -------------------------------------------------------------
+        // 2. 日期時間工具函式
+        // -------------------------------------------------------------
+        function getTodayISO(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatDisplayDate(dateObj = new Date()) {
+            const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const m = dateObj.getMonth() + 1;
+            const d = dateObj.getDate();
+            const w = weekDays[dateObj.getDay()];
+            return `${dateObj.getFullYear()}年${m}月${d}日 (${w})`;
+        }
+
+        function getCurrentHHMM() {
+            const now = new Date();
+            return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+
+        // -------------------------------------------------------------
+        // 3. 應用程式啟動與跨日重置檢查
+        // -------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('header-date-display').textContent = formatDisplayDate();
+            initFontMode();
+            initAllStorageData();
+            renderWaterTracker();
+            renderMedications();
+            renderEmergencyCard();
+            switchTab('meds');
+            switchMeasureMode('bp');
+            selectSugarTiming('飯前空腹');
+        });
+
+        function initAllStorageData() {
+            const today = getTodayISO(0);
+            const savedLastDate = localStorage.getItem(STORAGE_KEYS.LAST_DATE);
+
+            // 初始化藥品清單
+            let meds = JSON.parse(localStorage.getItem(STORAGE_KEYS.MEDICATIONS) || 'null');
+            if (!meds) {
+                meds = JSON.parse(JSON.stringify(DEFAULT_MEDICATIONS));
+                localStorage.setItem(STORAGE_KEYS.MEDICATIONS, JSON.stringify(meds));
+            }
+
+            // 初始化喝水 6 杯狀態
+            let waterCups = JSON.parse(localStorage.getItem(STORAGE_KEYS.WATER_CUPS) || 'null');
+            if (!waterCups || !Array.isArray(waterCups) || waterCups.length !== 6) {
+                waterCups = [false, false, false, false, false, false];
+                localStorage.setItem(STORAGE_KEYS.WATER_CUPS, JSON.stringify(waterCups));
+            }
+
+            // 跨日自動重置今日吃藥勾選與喝水杯數
+            if (savedLastDate && savedLastDate !== today) {
+                meds = meds.map(m => ({ ...m, taken: false, takenTime: '' }));
+                waterCups = [false, false, false, false, false, false];
+                localStorage.setItem(STORAGE_KEYS.MEDICATIONS, JSON.stringify(meds));
+                localStorage.setItem(STORAGE_KEYS.WATER_CUPS, JSON.stringify(waterCups));
+                localStorage.setItem(STORAGE_KEYS.LAST_DATE, today);
+                showToast('🌅 早安！新的一天開始，已重置今日用藥與喝水進度。', '🌅');
+            } else if (!savedLastDate) {
+                localStorage.setItem(STORAGE_KEYS.LAST_DATE, today);
+            }
+
+            // 若無量測紀錄則預載近 5 天示範血壓血糖，讓 7 日趨勢圖首次開啟即有清晰視覺參考
+            if (!localStorage.getItem(STORAGE_KEYS.MEASUREMENTS)) {
+                seedDemoMeasurements();
+            }
+
+            // 初始化預設回診日期（預設 14 天後心臟內科）
+            if (!localStorage.getItem(STORAGE_KEYS.FOLLOWUP)) {
+                localStorage.setItem(STORAGE_KEYS.FOLLOWUP, JSON.stringify({
+                    dept: '心臟內科（成大醫院）',
+                    date: getTodayISO(14)
+                }));
+            }
+
+            // 初始化緊急聯絡卡
+            if (!localStorage.getItem(STORAGE_KEYS.EMERGENCY)) {
+                localStorage.setItem(STORAGE_KEYS.EMERGENCY, JSON.stringify(DEFAULT_EMERGENCY));
+            }
+        }
+
+        function seedDemoMeasurements() {
+            const demo = [
+                { id: 'd-1', date: getTodayISO(-5), time: '08:15', type: 'bp', sys: 122, dia: 78, pulse: 72, statusLabel: '數值正常', statusLevel: 'good', advice: '數值很棒，請繼續保持！' },
+                { id: 'd-2', date: getTodayISO(-4), time: '08:30', type: 'bp', sys: 138, dia: 86, pulse: 78, statusLabel: '稍微偏高', statusLevel: 'warn', advice: '數值稍微偏高，請坐著休息 10 分鐘後再量一次。' },
+                { id: 'd-3', date: getTodayISO(-3), time: '08:10', type: 'bp', sys: 118, dia: 75, pulse: 70, statusLabel: '數值正常', statusLevel: 'good', advice: '數值很棒，請繼續保持！' },
+                { id: 'd-4', date: getTodayISO(-2), time: '08:20', type: 'bp', sys: 144, dia: 92, pulse: 82, statusLabel: '血壓偏高', statusLevel: 'high', advice: '血壓偏高，請先坐著休息 10 分鐘後再量一次。' },
+                { id: 'd-5', date: getTodayISO(-1), time: '08:05', type: 'bp', sys: 124, dia: 79, pulse: 71, statusLabel: '數值正常', statusLevel: 'good', advice: '數值很棒，請繼續保持！' },
+                { id: 'd-6', date: getTodayISO(-1), time: '07:45', type: 'bs', timing: '飯前空腹', sugar: 95, statusLabel: '數值正常', statusLevel: 'good', advice: '空腹血糖很標準，請繼續保持！' }
+            ];
+            localStorage.setItem(STORAGE_KEYS.MEASUREMENTS, JSON.stringify(demo));
+        }
+
+        // -------------------------------------------------------------
+        // 4. 標準 / 特大字體切換 (20px / 24px)
+        // -------------------------------------------------------------
+        function initFontMode() {
+            const mode = localStorage.getItem(STORAGE_KEYS.FONT_MODE) || 'standard';
+            applyFontMode(mode);
+        }
+
+        function toggleFontSize() {
+            const current = localStorage.getItem(STORAGE_KEYS.FONT_MODE) || 'standard';
+            const next = current === 'standard' ? 'xlarge' : 'standard';
+            applyFontMode(next);
+            const label = next === 'xlarge' ? '已切換為特大字體' : '已切換為標準字體';
+            showToast(label, '🔍');
+            speakChinese(label);
+        }
+
+        function applyFontMode(mode) {
+            const htmlEl = document.documentElement;
+            const btnText = document.getElementById('font-toggle-label');
+            if (mode === 'xlarge') {
+                htmlEl.classList.remove('font-standard');
+                htmlEl.classList.add('font-xlarge');
+                btnText.textContent = '標準字';
+            } else {
+                htmlEl.classList.remove('font-xlarge');
+                htmlEl.classList.add('font-standard');
+                btnText.textContent = '特大字';
+            }
+            localStorage.setItem(STORAGE_KEYS.FONT_MODE, mode);
+        }
+
+        // -------------------------------------------------------------
+        // 5. 中文語音朗讀功能 (window.speechSynthesis)
+        // -------------------------------------------------------------
+        function speakChinese(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('您的瀏覽器不支援語音播報功能', '⚠️');
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'zh-TW';
+                utter.rate = 0.92;
+                utter.pitch = 1.0;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {
+                console.error('語音播報失敗:', e);
+            }
+        }
+
+        function speakTodayMedsAndWater() {
+            const meds = getMedications();
+            const unTaken = meds.filter(m => !m.taken);
+            const waterCups = getWaterCups();
+            const drunkCount = waterCups.filter(Boolean).length;
+            const drunkCC = drunkCount * 300;
+
+            let msg = `您好，今天是${formatDisplayDate()}。`;
+
+            if (meds.length === 0) {
+                msg += '目前尚未設定任何藥品。';
+            } else if (unTaken.length === 0) {
+                msg += '太棒了！今天的藥品都已經全部吃完了。';
+            } else {
+                const listDesc = unTaken
+                    .map(m => `${m.period}的${m.name}，外觀是${COLOR_LABELS[m.color] || ''}${SHAPE_LABELS[m.shape] || ''}，每次${m.dose}`)
+                    .join('；');
+                msg += `今天還有 ${unTaken.length} 種藥還沒吃，分別是：${listDesc}。`;
+            }
+
+            if (drunkCount >= 6) {
+                msg += `喝水進度非常棒，已經喝滿 6 杯共 1800cc 囉！`;
+            } else {
+                msg += `喝水進度方面，今天已經喝了 ${drunkCount} 杯，共 ${drunkCC} cc，距離目標 1800cc 還差 ${6 - drunkCount} 杯水喔！`;
+            }
+
+            speakChinese(msg);
+            showToast('🔊 正在語音朗讀今日用藥清單與喝水進度...', '🔊');
+        }
+
+        // -------------------------------------------------------------
+        // 6. 底部三大導覽分頁切換
+        // -------------------------------------------------------------
+        function switchTab(tab) {
+            currentTab = tab;
+            ['meds', 'measure', 'records'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`nav-btn-${t}`);
+                if (t === tab) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'btn-press min-h-[68px] rounded-2xl flex flex-col items-center justify-center gap-0.5 font-black text-[0.85rem] bg-inkDark text-amber-300 shadow-md';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'btn-press min-h-[68px] rounded-2xl flex flex-col items-center justify-center gap-0.5 font-black text-[0.85rem] bg-stone-100 text-stone-700 hover:bg-stone-200';
+                }
+            });
+
+            if (tab === 'meds') {
+                renderWaterTracker();
+                renderMedications();
+            }
+            if (tab === 'records') {
+                renderFollowupCard();
+                renderBp7DayChart();
+                renderSevenDayTimeline();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // -------------------------------------------------------------
+        // 7. 分頁一：每日喝水集點條 (6 杯大水杯)
+        // -------------------------------------------------------------
+        function getWaterCups() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.WATER_CUPS) || '[false,false,false,false,false,false]');
+        }
+
+        function toggleWaterCup(index) {
+            const cups = getWaterCups();
+            cups[index] = !cups[index];
+            localStorage.setItem(STORAGE_KEYS.WATER_CUPS, JSON.stringify(cups));
+            localStorage.setItem(STORAGE_KEYS.LAST_DATE, getTodayISO(0));
+            renderWaterTracker();
+
+            const count = cups.filter(Boolean).length;
+            if (cups[index]) {
+                showToast(`💧 太棒了！已喝第 ${count} 杯水（累計 ${count * 300}cc）`, '💧');
+                if (count === 6) {
+                    speakChinese('恭喜您！今天已經喝滿 6 杯水共 1800cc 囉！');
+                }
+            } else {
+                showToast(`已取消第 ${index + 1} 杯水紀錄`, '↩️');
+            }
+        }
+
+        function renderWaterTracker() {
+            const cups = getWaterCups();
+            const count = cups.filter(Boolean).length;
+            const totalCC = count * 300;
+
+            const badge = document.getElementById('water-progress-badge');
+            badge.textContent = `已喝 ${count} / 6 杯 (${totalCC}cc)`;
+            badge.className = count >= 6
+                ? 'px-3 py-1 rounded-xl bg-forestGreen-600 text-white font-black text-[0.8rem]'
+                : 'px-3 py-1 rounded-xl bg-sky-100 text-sky-900 font-black text-[0.8rem]';
+
+            const grid = document.getElementById('water-cups-grid');
+            grid.innerHTML = cups.map((isDrunk, idx) => {
+                const style = isDrunk
+                    ? 'bg-sky-600 border-sky-800 text-white shadow-md'
+                    : 'bg-creamBg border-stone-300 text-stone-700 hover:border-sky-400';
+                const icon = isDrunk ? '🥤' : '🥛';
+                const statusText = isDrunk ? '已喝300cc' : `第 ${idx + 1} 杯`;
+
+                return `
+                    <button onclick="toggleWaterCup(${idx})"
+                        class="btn-press min-h-[64px] px-2 py-2 rounded-2xl border-2 ${style} flex flex-col items-center justify-center">
+                        <span class="text-[1.2rem] leading-none mb-1">${icon}</span>
+                        <span class="text-[0.75rem] font-black">${statusText}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // -------------------------------------------------------------
+        // 8. 分頁一：藥丸視覺辨識卡片、打卡與新增表單
+        // -------------------------------------------------------------
+        function getMedications() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.MEDICATIONS) || '[]');
+        }
+
+        function saveMedications(list) {
+            localStorage.setItem(STORAGE_KEYS.MEDICATIONS, JSON.stringify(list));
+            localStorage.setItem(STORAGE_KEYS.LAST_DATE, getTodayISO(0));
+        }
+
+        function renderMedications() {
+            const meds = getMedications();
+            const total = meds.length;
+            const takenCount = meds.filter(m => m.taken).length;
+            const pct = total > 0 ? Math.round((takenCount / total) * 100) : 0;
+
+            document.getElementById('med-progress-badge').textContent = `已完成 ${takenCount} / ${total} 項`;
+            document.getElementById('med-progress-bar').style.width = `${pct}%`;
+
+            const container = document.getElementById('med-groups-container');
+            if (total === 0) {
+                container.innerHTML = `
+                    <div class="bg-white border-2 border-dashed border-stone-300 rounded-2xl p-8 text-center">
+                        <p class="text-[1.05rem] font-bold text-stone-600">目前還沒有設定藥品提醒，<br>請點擊上方「＋ 新增藥品提醒」按鈕。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            PERIOD_ORDER.forEach(period => {
+                const group = meds.filter(m => m.period === period);
+                if (group.length === 0) return;
+
+                html += `
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 px-1">
+                            <span class="text-[1.25rem]">${PERIOD_ICONS[period]}</span>
+                            <h3 class="text-[1.2rem] font-black text-inkDark">${period}</h3>
+                            <span class="text-[0.8rem] font-bold text-stone-500">（${group.length}項）</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${group.map(med => renderSingleMedCard(med)).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderSingleMedCard(med) {
+            const cardBg = med.taken
+                ? 'bg-forestGreen-50 border-forestGreen-600'
+                : 'bg-white border-stone-300';
+
+            const btnStyle = med.taken
+                ? 'bg-forestGreen-600 hover:bg-forestGreen-700 text-white shadow-md'
+                : 'bg-warmOrange-600 hover:bg-warmOrange-700 text-white shadow-md';
+
+            const btnText = med.taken
+                ? `✅ ${med.takenTime} 已服用（點此可取消）`
+                : '💊 我已吃藥';
+
+            const colorName = COLOR_LABELS[med.color] || '白色';
+            const shapeName = SHAPE_LABELS[med.shape] || '圓形';
+
+            return `
+                <article class="rounded-2xl border-2 ${cardBg} p-4 shadow-sm transition-colors">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div class="flex items-start gap-3">
+                            <!-- CSS 繪製藥丸外觀圖示區 -->
+                            <div class="bg-creamBg border border-stone-300 rounded-2xl p-2.5 flex flex-col items-center justify-center min-w-[74px] shrink-0">
+                                <span class="pill-icon-base pill-shape-${med.shape || 'circle'} pill-color-${med.color || 'white'}"></span>
+                                <span class="text-[0.65rem] font-black text-stone-700 mt-1.5 text-center leading-tight">${colorName}${shapeName}</span>
+                            </div>
+
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span class="px-2.5 py-0.5 rounded-lg text-[0.75rem] font-black bg-amber-100 text-warmOrange-700">
+                                        ${med.period}
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-lg text-[0.75rem] font-black bg-stone-200 text-inkDark">
+                                        每次 ${escapeHTML(med.dose)}
+                                    </span>
+                                </div>
+                                <h4 class="text-[1.2rem] font-black text-inkDark leading-snug">
+                                    ${escapeHTML(med.name)}
+                                </h4>
+                            </div>
+                        </div>
+
+                        <button onclick="requestDeleteMed('${med.id}')" aria-label="刪除${escapeHTML(med.name)}"
+                            class="btn-press min-h-[56px] min-w-[56px] rounded-2xl bg-stone-100 hover:bg-red-100 text-stone-600 hover:text-red-700 font-black text-[0.85rem] flex items-center justify-center shrink-0">
+                            🗑️
+                        </button>
+                    </div>
+
+                    <button onclick="handleMedCheckClick('${med.id}')"
+                        class="btn-press w-full min-h-[60px] px-4 py-3 rounded-2xl ${btnStyle} font-black text-[1rem] flex items-center justify-center text-center">
+                        ${btnText}
+                    </button>
+                </article>
+            `;
+        }
+
+        function handleMedCheckClick(medId) {
+            const meds = getMedications();
+            const target = meds.find(m => m.id === medId);
+            if (!target) return;
+
+            if (!target.taken) {
+                const nowTime = getCurrentHHMM();
+                target.taken = true;
+                target.takenTime = nowTime;
+                saveMedications(meds);
+                renderMedications();
+                showToast(`已記錄：${target.name}（${nowTime} 已服用）`, '✅');
+                speakChinese(`太棒了！已記錄您服用${target.name}`);
+            } else {
+                openConfirmModal(
+                    '取消吃藥紀錄確認',
+                    `確定要取消「${target.name}」的吃藥紀錄嗎？`,
+                    () => {
+                        const latest = getMedications();
+                        const item = latest.find(m => m.id === medId);
+                        if (item) {
+                            item.taken = false;
+                            item.takenTime = '';
+                            saveMedications(latest);
+                            renderMedications();
+                            showToast(`已取消「${item.name}」的吃藥紀錄`, '↩️');
+                        }
+                    }
+                );
+            }
+        }
+
+        function requestDeleteMed(medId) {
+            const meds = getMedications();
+            const target = meds.find(m => m.id === medId);
+            if (!target) return;
+
+            openConfirmModal(
+                '刪除藥品確認',
+                `確定要從清單中刪除「${target.name}」嗎？`,
+                () => {
+                    saveMedications(getMedications().filter(m => m.id !== medId));
+                    renderMedications();
+                    showToast(`已刪除「${target.name}」`, '🗑️');
+                }
+            );
+        }
+
+        // 新增藥品彈窗與顏色/形狀選擇器
+        function openAddMedModal() {
+            document.getElementById('new-med-name').value = '';
+            document.getElementById('new-med-dose').value = '1顆';
+            selectNewMedPeriod('早上飯後');
+            selectNewMedColor('white');
+            selectNewMedShape('circle');
+            document.getElementById('add-med-modal').classList.remove('hidden');
+        }
+
+        function closeAddMedModal() {
+            document.getElementById('add-med-modal').classList.add('hidden');
+        }
+
+        function selectNewMedPeriod(period) {
+            selectedNewMedPeriod = period;
+            document.querySelectorAll('.period-choice-btn').forEach(btn => {
+                btn.className = btn.dataset.period === period
+                    ? 'period-choice-btn btn-press min-h-[56px] rounded-2xl border-2 border-warmOrange-600 bg-warmOrange-600 text-white font-black text-[0.85rem] shadow'
+                    : 'period-choice-btn btn-press min-h-[56px] rounded-2xl border-2 border-stone-300 bg-white text-inkDark font-black text-[0.85rem]';
+            });
+        }
+
+        function selectNewMedColor(color) {
+            selectedNewMedColor = color;
+            document.querySelectorAll('.color-choice-btn').forEach(btn => {
+                btn.className = btn.dataset.color === color
+                    ? 'color-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 border-inkDark bg-amber-100 text-inkDark font-black text-[0.85rem] flex items-center justify-center gap-1.5 shadow'
+                    : 'color-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 border-stone-300 bg-white text-inkDark font-black text-[0.85rem] flex items-center justify-center gap-1.5';
+            });
+            updateNewMedPreview();
+        }
+
+        function selectNewMedShape(shape) {
+            selectedNewMedShape = shape;
+            document.querySelectorAll('.shape-choice-btn').forEach(btn => {
+                btn.className = btn.dataset.shape === shape
+                    ? 'shape-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 border-inkDark bg-amber-100 text-inkDark font-black text-[0.85rem] shadow'
+                    : 'shape-choice-btn btn-press min-h-[56px] px-2 rounded-2xl border-2 border-stone-300 bg-white text-inkDark font-black text-[0.85rem]';
+            });
+            updateNewMedPreview();
+        }
+
+        function updateNewMedPreview() {
+            const pillEl = document.getElementById('new-med-preview-pill');
+            const labelEl = document.getElementById('new-med-preview-label');
+            pillEl.className = `pill-icon-base pill-shape-${selectedNewMedShape} pill-color-${selectedNewMedColor}`;
+            labelEl.textContent = `${COLOR_LABELS[selectedNewMedColor]}・${SHAPE_LABELS[selectedNewMedShape]}`;
+        }
+
+        function submitNewMed() {
+            const name = document.getElementById('new-med-name').value.trim();
+            const dose = document.getElementById('new-med-dose').value.trim() || '1顆';
+
+            if (!name) {
+                showToast('請輸入「藥品名稱」再儲存喔！', '⚠️');
+                speakChinese('請輸入藥品名稱');
+                return;
+            }
+
+            const meds = getMedications();
+            meds.push({
+                id: 'med-' + Date.now(),
+                name,
+                dose,
+                period: selectedNewMedPeriod,
+                color: selectedNewMedColor,
+                shape: selectedNewMedShape,
+                taken: false,
+                takenTime: ''
+            });
+            saveMedications(meds);
+            closeAddMedModal();
+            renderMedications();
+            showToast(`已成功新增「${name}」（${COLOR_LABELS[selectedNewMedColor]}${SHAPE_LABELS[selectedNewMedShape]}）`, '💊');
+            speakChinese(`已新增${selectedNewMedPeriod}的${name}`);
+        }
+
+        // -------------------------------------------------------------
+        // 9. 分頁二：健康量測（血壓、血糖、體重）
+        // -------------------------------------------------------------
+        function getMeasurements() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.MEASUREMENTS) || '[]');
+        }
+
+        function saveMeasurementsList(list) {
+            localStorage.setItem(STORAGE_KEYS.MEASUREMENTS, JSON.stringify(list));
+        }
+
+        function switchMeasureMode(mode) {
+            currentMeasureMode = mode;
+            const modes = ['bp', 'bs', 'wt'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`subtab-btn-${m}`);
+                const panel = document.getElementById(`measure-panel-${m}`);
+                if (m === mode) {
+                    btn.className = 'btn-press min-h-[64px] px-2 rounded-2xl font-black text-[0.9rem] border-2 border-warmOrange-600 bg-warmOrange-600 text-white flex flex-col items-center justify-center shadow-md';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'btn-press min-h-[64px] px-2 rounded-2xl font-black text-[0.9rem] border-2 border-stone-300 bg-white text-inkDark flex flex-col items-center justify-center';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function selectSugarTiming(timing) {
+            selectedSugarTiming = timing;
+            const fastingBtn = document.getElementById('bs-timing-fasting');
+            const afterBtn = document.getElementById('bs-timing-after');
+
+            if (timing === '飯前空腹') {
+                fastingBtn.className = 'btn-press min-h-[60px] px-3 rounded-2xl border-2 border-inkDark bg-inkDark text-amber-300 font-black text-[0.9rem] flex items-center justify-center text-center shadow';
+                afterBtn.className = 'btn-press min-h-[60px] px-3 rounded-2xl border-2 border-stone-300 bg-creamBg text-inkDark font-black text-[0.9rem] flex items-center justify-center text-center';
+            } else {
+                afterBtn.className = 'btn-press min-h-[60px] px-3 rounded-2xl border-2 border-inkDark bg-inkDark text-amber-300 font-black text-[0.9rem] flex items-center justify-center text-center shadow';
+                fastingBtn.className = 'btn-press min-h-[60px] px-3 rounded-2xl border-2 border-stone-300 bg-creamBg text-inkDark font-black text-[0.9rem] flex items-center justify-center text-center';
+            }
+        }
+
+        function saveBloodPressure() {
+            const sys = parseInt(document.getElementById('input-sys').value, 10);
+            const dia = parseInt(document.getElementById('input-dia').value, 10);
+            const pulse = parseInt(document.getElementById('input-pulse').value, 10);
+
+            if (!sys || !dia || !pulse || sys < 40 || sys > 280 || dia < 30 || dia > 180) {
+                showToast('請輸入正確的收縮壓、舒張壓與脈搏數字喔！', '⚠️');
+                speakChinese('請完整輸入正確的血壓和脈搏數字');
+                return;
+            }
+
+            let statusLabel = '';
+            let statusLevel = 'good';
+            let advice = '';
+
+            if (sys < 90 || dia < 60) {
+                statusLabel = '血壓偏低';
+                statusLevel = 'warn';
+                advice = '血壓稍微偏低，站起來或下床時動作請放慢，避免頭暈跌倒喔！';
+            } else if (sys >= 140 || dia >= 90) {
+                statusLabel = '血壓偏高';
+                statusLevel = 'high';
+                advice = '血壓偏高，請坐著休息 10 分鐘後再量一次；若感到不適請盡快聯絡家人。';
+            } else if (sys >= 120 || dia >= 80) {
+                statusLabel = '稍微偏高';
+                statusLevel = 'warn';
+                advice = '數值稍微偏高，請坐著休息 10 分鐘後再量一次，飲食記得少油少鹽喔！';
+            } else {
+                statusLabel = '數值正常';
+                statusLevel = 'good';
+                advice = '數值很棒，請繼續保持按時吃藥與規律散步的好習慣！';
+            }
+
+            const record = {
+                id: 'bp-' + Date.now(),
+                date: getTodayISO(0),
+                time: getCurrentHHMM(),
+                type: 'bp',
+                sys,
+                dia,
+                pulse,
+                statusLabel,
+                statusLevel,
+                advice
+            };
+
+            const list = getMeasurements();
+            list.push(record);
+            saveMeasurementsList(list);
+
+            document.getElementById('input-sys').value = '';
+            document.getElementById('input-dia').value = '';
+            document.getElementById('input-pulse').value = '';
+
+            displayMeasureResultCard(statusLevel, statusLabel, `收縮壓 ${sys} / 舒張壓 ${dia} mmHg，脈搏 ${pulse} 次/分`, advice);
+            showToast('血壓紀錄已儲存！', '❤️');
+        }
+
+        function saveBloodSugar() {
+            const sugar = parseInt(document.getElementById('input-sugar').value, 10);
+
+            if (!sugar || sugar < 20 || sugar > 700) {
+                showToast('請輸入正確的血糖數字喔！', '⚠️');
+                speakChinese('請輸入正確的血糖數字');
+                return;
+            }
+
+            let statusLabel = '';
+            let statusLevel = 'good';
+            let advice = '';
+
+            if (sugar < 70) {
+                statusLabel = '血糖過低';
+                statusLevel = 'high';
+                advice = '血糖偏低了！若覺得手抖或頭暈，請立刻吃幾顆方糖或喝半杯果汁。';
+            } else if (selectedSugarTiming === '飯前空腹') {
+                if (sugar >= 126) {
+                    statusLabel = '空腹血糖偏高';
+                    statusLevel = 'high';
+                    advice = '空腹血糖偏高，請多留意飲食控制與按時服藥，回診時給醫師參考喔！';
+                } else if (sugar >= 100) {
+                    statusLabel = '稍微偏高';
+                    statusLevel = 'warn';
+                    advice = '空腹血糖稍微偏高一點點，建議減少甜食與精緻澱粉，飯後散步 15 分鐘很有幫助！';
+                } else {
+                    statusLabel = '數值正常';
+                    statusLevel = 'good';
+                    advice = '數值很棒，飯前空腹血糖非常標準，請繼續保持！';
+                }
+            } else {
+                if (sugar >= 200) {
+                    statusLabel = '飯後血糖偏高';
+                    statusLevel = 'high';
+                    advice = '飯後血糖偏高，下一餐白飯或麵條份量可以稍微減少三分之一，並記得按時用藥喔！';
+                } else if (sugar >= 140) {
+                    statusLabel = '稍微偏高';
+                    statusLevel = 'warn';
+                    advice = '飯後血糖稍微偏高，建議多喝溫開水並輕鬆走動 15 分鐘幫助代謝。';
+                } else {
+                    statusLabel = '數值正常';
+                    statusLevel = 'good';
+                    advice = '數值很棒，飯後兩小時血糖非常理想，請繼續保持！';
+                }
+            }
+
+            const record = {
+                id: 'bs-' + Date.now(),
+                date: getTodayISO(0),
+                time: getCurrentHHMM(),
+                type: 'bs',
+                timing: selectedSugarTiming,
+                sugar,
+                statusLabel,
+                statusLevel,
+                advice
+            };
+
+            const list = getMeasurements();
+            list.push(record);
+            saveMeasurementsList(list);
+
+            document.getElementById('input-sugar').value = '';
+
+            displayMeasureResultCard(statusLevel, statusLabel, `${selectedSugarTiming}血糖：${sugar} mg/dL`, advice);
+            showToast('血糖紀錄已儲存！', '🩸');
+        }
+
+        function saveWeight() {
+            const weight = parseFloat(document.getElementById('input-weight').value);
+
+            if (!weight || weight < 20 || weight > 250) {
+                showToast('請輸入正確的體重數字（公斤）喔！', '⚠️');
+                speakChinese('請輸入正確的體重數字');
+                return;
+            }
+
+            // 與上一筆體重比對變化
+            const prevWeights = getMeasurements().filter(m => m.type === 'wt');
+            let statusLabel = '已記錄體重';
+            let statusLevel = 'good';
+            let advice = '體重已成功記錄！每天固定時間量體重有助於掌握身體水分與營養狀況。';
+
+            if (prevWeights.length > 0) {
+                const lastW = prevWeights[prevWeights.length - 1].weight;
+                const diff = +(weight - lastW).toFixed(1);
+                if (Math.abs(diff) >= 2.0) {
+                    statusLabel = '體重變化較明顯';
+                    statusLevel = 'warn';
+                    advice = `與上次（${lastW} 公斤）相比變化了 ${diff > 0 ? '+' + diff : diff} 公斤，若有腳水腫或食慾改變，回診時記得告訴醫師喔！`;
+                } else {
+                    statusLabel = '體重平穩良好';
+                    statusLevel = 'good';
+                    advice = `體重維持得很平穩（上次 ${lastW} 公斤），請繼續保持均衡飲食與適度活動！`;
+                }
+            }
+
+            const record = {
+                id: 'wt-' + Date.now(),
+                date: getTodayISO(0),
+                time: getCurrentHHMM(),
+                type: 'wt',
+                weight,
+                statusLabel,
+                statusLevel,
+                advice
+            };
+
+            const list = getMeasurements();
+            list.push(record);
+            saveMeasurementsList(list);
+
+            document.getElementById('input-weight').value = '';
+
+            displayMeasureResultCard(statusLevel, statusLabel, `今日體重：${weight} 公斤 (kg)`, advice);
+            showToast('體重紀錄已儲存！', '⚖️');
+        }
+
+        function displayMeasureResultCard(level, badgeText, valuesText, adviceText) {
+            const card = document.getElementById('measure-result-card');
+            const badge = document.getElementById('measure-result-badge');
+            const valuesEl = document.getElementById('measure-result-values');
+            const adviceEl = document.getElementById('measure-result-advice');
+
+            card.classList.remove('hidden');
+
+            if (level === 'good') {
+                card.className = 'rounded-2xl p-5 border-2 border-forestGreen-600 bg-forestGreen-50 shadow-md space-y-2';
+                badge.className = 'px-3 py-1 rounded-xl text-[0.85rem] font-black bg-forestGreen-600 text-white';
+            } else if (level === 'warn') {
+                card.className = 'rounded-2xl p-5 border-2 border-warmOrange-600 bg-warmOrange-50 shadow-md space-y-2';
+                badge.className = 'px-3 py-1 rounded-xl text-[0.85rem] font-black bg-warmOrange-600 text-white';
+            } else {
+                card.className = 'rounded-2xl p-5 border-2 border-red-600 bg-red-50 shadow-md space-y-2';
+                badge.className = 'px-3 py-1 rounded-xl text-[0.85rem] font-black bg-red-600 text-white';
+            }
+
+            badge.textContent = badgeText;
+            valuesEl.textContent = valuesText;
+            adviceEl.textContent = adviceText;
+
+            latestResultTextForSpeech = `${valuesText}。${badgeText}。${adviceText}`;
+            speakChinese(latestResultTextForSpeech);
+        }
+
+        function speakLatestResult() {
+            if (latestResultTextForSpeech) {
+                speakChinese(latestResultTextForSpeech);
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 10. 分頁三：下次回診倒數、7 日血壓趨勢圖、LINE 一鍵複製與備份
+        // -------------------------------------------------------------
+        function renderFollowupCard() {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEYS.FOLLOWUP) || '{"dept":"心臟內科","date":""}');
+            document.getElementById('followup-dept-text').textContent = data.dept || '尚未設定科別';
+
+            const dateTextEl = document.getElementById('followup-date-text');
+            const badgeEl = document.getElementById('followup-countdown-badge');
+
+            if (!data.date) {
+                dateTextEl.textContent = '日期：尚未設定';
+                badgeEl.textContent = '點右上設定';
+                return;
+            }
+
+            dateTextEl.textContent = `日期：${data.date}`;
+
+            // 計算距離回診天數
+            const todayMidnight = new Date(getTodayISO(0) + 'T00:00:00');
+            const targetMidnight = new Date(data.date + 'T00:00:00');
+            const diffDays = Math.round((targetMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
+
+            if (diffDays > 0) {
+                badgeEl.textContent = `還有 ${diffDays} 天`;
+                badgeEl.className = 'px-4 py-2.5 rounded-2xl bg-warmOrange-600 text-white font-black text-[0.95rem] text-center shrink-0';
+            } else if (diffDays === 0) {
+                badgeEl.textContent = `就是今天！`;
+                badgeEl.className = 'px-4 py-2.5 rounded-2xl bg-red-600 text-white font-black text-[0.95rem] text-center shrink-0';
+            } else {
+                badgeEl.textContent = `已過 ${Math.abs(diffDays)} 天`;
+                badgeEl.className = 'px-4 py-2.5 rounded-2xl bg-stone-500 text-white font-black text-[0.95rem] text-center shrink-0';
+            }
+        }
+
+        function toggleFollowupEdit() {
+            const form = document.getElementById('followup-edit-form');
+            const isHidden = form.classList.contains('hidden');
+            if (isHidden) {
+                const data = JSON.parse(localStorage.getItem(STORAGE_KEYS.FOLLOWUP) || '{"dept":"","date":""}');
+                document.getElementById('input-followup-dept').value = data.dept || '';
+                document.getElementById('input-followup-date').value = data.date || getTodayISO(7);
+                form.classList.remove('hidden');
+            } else {
+                form.classList.add('hidden');
+            }
+        }
+
+        function saveFollowupSetting() {
+            const dept = document.getElementById('input-followup-dept').value.trim() || '門診回診';
+            const date = document.getElementById('input-followup-date').value;
+            if (!date) {
+                showToast('請選擇回診日期喔！', '⚠️');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEYS.FOLLOWUP, JSON.stringify({ dept, date }));
+            document.getElementById('followup-edit-form').classList.add('hidden');
+            renderFollowupCard();
+            showToast(`🏥 已更新下次回診：${date}（${dept}）`, '🏥');
+        }
+
+        // 純 HTML/CSS 繪製近 7 日血壓雙長條圖（收縮壓 + 舒張壓）
+        function renderBp7DayChart() {
+            const container = document.getElementById('bp-7day-chart');
+            const measurements = getMeasurements().filter(m => m.type === 'bp');
+
+            // 整理近 7 天每一天的最新一筆血壓
+            const days = [];
+            for (let offset = -6; offset <= 0; offset++) {
+                const dateStr = getTodayISO(offset);
+                const dayRecords = measurements.filter(m => m.date === dateStr);
+                const latest = dayRecords.length > 0 ? dayRecords[dayRecords.length - 1] : null;
+                days.push({
+                    dateStr,
+                    label: offset === 0 ? '今天' : dateStr.slice(5).replace('-', '/'),
+                    record: latest
+                });
+            }
+
+            const maxScale = 180; // 最高基準 180 mmHg
+
+            const colsHtml = days.map(d => {
+                if (!d.record) {
+                    return `
+                        <div class="flex flex-col items-center flex-1">
+                            <div class="h-36 w-full flex items-end justify-center pb-1">
+                                <span class="text-[0.65rem] font-bold text-stone-400">無資料</span>
+                            </div>
+                            <span class="text-[0.7rem] font-bold text-stone-600 mt-1.5">${d.label}</span>
+                        </div>
+                    `;
+                }
+
+                const sys = d.record.sys;
+                const dia = d.record.dia;
+                const sysHeight = Math.min(100, Math.max(20, Math.round((sys / maxScale) * 100)));
+                const diaHeight = Math.min(100, Math.max(15, Math.round((dia / maxScale) * 100)));
+
+                // 超標判斷：收縮壓 >= 130 或舒張壓 >= 85 標示為橘紅色
+                const isSysHigh = sys >= 130;
+                const isDiaHigh = dia >= 85;
+                const sysBarColor = isSysHigh ? 'bg-warmOrange-600' : 'bg-forestGreen-600';
+                const diaBarColor = isDiaHigh ? 'bg-red-500' : 'bg-emerald-400';
+
+                return `
+                    <div class="flex flex-col items-center flex-1">
+                        <!-- 數值標籤 -->
+                        <div class="text-[0.62rem] font-black leading-tight text-center mb-1 ${isSysHigh || isDiaHigh ? 'text-warmOrange-700' : 'text-inkDark'}">
+                            ${sys}<br><span class="text-stone-500">/${dia}</span>
+                        </div>
+                        <!-- 雙長條柱子區 -->
+                        <div class="h-32 w-full flex items-end justify-center gap-1 px-0.5 border-b-2 border-stone-300">
+                            <div class="w-3 sm:w-4 ${sysBarColor} rounded-t-md transition-all duration-300" style="height: ${sysHeight}%" title="收縮壓 ${sys}"></div>
+                            <div class="w-3 sm:w-4 ${diaBarColor} rounded-t-md transition-all duration-300" style="height: ${diaHeight}%" title="舒張壓 ${dia}"></div>
+                        </div>
+                        <span class="text-[0.7rem] font-black text-inkDark mt-1.5">${d.label}</span>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="flex items-end justify-between gap-1">
+                    ${colsHtml}
+                </div>
+            `;
+        }
+
+        function renderSevenDayTimeline() {
+            const container = document.getElementById('seven-day-timeline');
+            const measurements = getMeasurements();
+            const today = getTodayISO(0);
+            const todayMeds = getMedications();
+
+            let blocksHtml = '';
+            for (let offset = 0; offset >= -6; offset--) {
+                const dateStr = getTodayISO(offset);
+                const dayMeasures = measurements.filter(m => m.date === dateStr);
+                const titleLabel = offset === 0 ? `今天 (${dateStr})` : dateStr;
+
+                let headerRight = '';
+                if (offset === 0) {
+                    const taken = todayMeds.filter(m => m.taken).length;
+                    const waterCount = getWaterCups().filter(Boolean).length;
+                    headerRight = `<span class="px-2.5 py-0.5 rounded-lg text-[0.75rem] font-black bg-amber-100 text-warmOrange-700">服藥 ${taken}/${todayMeds.length}・喝水 ${waterCount}杯</span>`;
+                }
+
+                let itemsHtml = '';
+                if (dayMeasures.length === 0) {
+                    itemsHtml = `<p class="text-[0.85rem] font-bold text-stone-500">當日尚無血壓、血糖或體重紀錄</p>`;
+                } else {
+                    itemsHtml = dayMeasures.slice().reverse().map(m => {
+                        const tagColor = m.statusLevel === 'good'
+                            ? 'bg-forestGreen-100 text-forestGreen-700'
+                            : m.statusLevel === 'warn'
+                                ? 'bg-warmOrange-100 text-warmOrange-700'
+                                : 'bg-red-100 text-red-700';
+
+                        let titleDesc = '';
+                        let valueDesc = '';
+                        if (m.type === 'bp') {
+                            titleDesc = `${m.time} 血壓量測`;
+                            valueDesc = `${m.sys}/${m.dia} mmHg（脈搏 ${m.pulse}）`;
+                        } else if (m.type === 'bs') {
+                            titleDesc = `${m.time} ${m.timing}血糖`;
+                            valueDesc = `${m.sugar} mg/dL`;
+                        } else {
+                            titleDesc = `${m.time} 體重紀錄`;
+                            valueDesc = `${m.weight} 公斤`;
+                        }
+
+                        return `
+                            <div class="p-3 rounded-xl bg-creamBg border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[0.75rem] font-bold text-stone-500">${titleDesc}</span>
+                                    <div class="text-[0.95rem] font-black text-inkDark">${valueDesc}</div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-lg text-[0.75rem] font-black ${tagColor}">
+                                    ${m.statusLabel}
+                                </span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                blocksHtml += `
+                    <div class="bg-white border-2 border-stone-300 rounded-2xl p-4 shadow-xs space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
+                            <span class="font-black text-[0.95rem] text-inkDark">${titleLabel}</span>
+                            ${headerRight}
+                        </div>
+                        <div class="space-y-2">${itemsHtml}</div>
+                    </div>
+                `;
+            }
+            container.innerHTML = blocksHtml;
+        }
+
+        // 一鍵複製今日報告（傳給家人 LINE）
+        function copyTodayReportForLine() {
+            const today = getTodayISO(0);
+            const displayDate = formatDisplayDate();
+            const meds = getMedications();
+            const takenCount = meds.filter(m => m.taken).length;
+            const waterCount = getWaterCups().filter(Boolean).length;
+
+            const todayMeasures = getMeasurements().filter(m => m.date === today);
+            const latestBP = [...todayMeasures].reverse().find(m => m.type === 'bp');
+            const latestBS = [...todayMeasures].reverse().find(m => m.type === 'bs');
+            const latestWT = [...todayMeasures].reverse().find(m => m.type === 'wt');
+
+            const followup = JSON.parse(localStorage.getItem(STORAGE_KEYS.FOLLOWUP) || '{}');
+
+            let lines = [];
+            lines.push(`【銀髮健康平安回報】`);
+            lines.push(`📅 日期：${displayDate}`);
+            lines.push(`💧 今日喝水：已喝 ${waterCount} / 6 杯（共 ${waterCount * 300}cc）`);
+            lines.push(`💊 今日吃藥：已完成 ${takenCount} / ${meds.length} 項`);
+
+            meds.forEach(m => {
+                if (m.taken) {
+                    lines.push(`  ✅ ${m.period}｜${m.name}（${m.takenTime} 已服用）`);
+                } else {
+                    lines.push(`  ⬜ ${m.period}｜${m.name}（尚未服用）`);
+                }
+            });
+
+            lines.push(``);
+            lines.push(`❤️ 今日健康數值：`);
+            lines.push(latestBP
+                ? `・血壓：${latestBP.sys}/${latestBP.dia} mmHg，脈搏 ${latestBP.pulse}（${latestBP.statusLabel}）`
+                : `・血壓：今日尚未量測`);
+            lines.push(latestBS
+                ? `・血糖：${latestBS.timing} ${latestBS.sugar} mg/dL（${latestBS.statusLabel}）`
+                : `・血糖：今日尚未量測`);
+            if (latestWT) {
+                lines.push(`・體重：${latestWT.weight} 公斤`);
+            }
+
+            if (followup.date) {
+                lines.push(``);
+                lines.push(`🏥 下次回診：${followup.date}（${followup.dept || '門診'}）`);
+            }
+
+            const reportText = lines.join('\n');
+            copyTextToClipboard(reportText);
+        }
+
+        function copyTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text)
+                    .then(() => onCopySuccess())
+                    .catch(() => fallbackCopyText(text));
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                onCopySuccess();
+            } catch (e) {
+                showToast('複製失敗，請手動選取文字複製', '⚠️');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function onCopySuccess() {
+            showToast('✅ 已複製！可直接貼到 LINE 傳給家人！', '📋');
+            speakChinese('已經複製好了！您可以直接打開 LINE 貼上傳給家人');
+        }
+
+        // 匯出備份檔 (JSON)
+        function exportJsonBackup() {
+            const payload = {
+                appName: '銀髮族用藥與健康照護小幫手',
+                exportedAt: new Date().toISOString(),
+                medications: getMedications(),
+                waterCups: getWaterCups(),
+                measurements: getMeasurements(),
+                followup: JSON.parse(localStorage.getItem(STORAGE_KEYS.FOLLOWUP) || '{}'),
+                emergencyCard: JSON.parse(localStorage.getItem(STORAGE_KEYS.EMERGENCY) || '{}')
+            };
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `銀髮照護小幫手備份_${getTodayISO(0)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('💾 已下載 JSON 備份檔案！', '💾');
+            speakChinese('已為您下載健康照護備份檔案');
+        }
+
+        // 重置範例資料（二次確認）
+        function confirmResetDemoData() {
+            openConfirmModal(
+                '重置範例資料確認',
+                '確定要清除所有自行新增的紀錄，並恢復成預設的範例資料嗎？此動作無法復原喔！',
+                () => {
+                    Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+                    initAllStorageData();
+                    renderWaterTracker();
+                    renderMedications();
+                    renderEmergencyCard();
+                    renderFollowupCard();
+                    renderBp7DayChart();
+                    renderSevenDayTimeline();
+                    document.getElementById('measure-result-card').classList.add('hidden');
+                    showToast('🔄 已恢復成預設範例資料！', '🔄');
+                    speakChinese('已恢復成預設範例資料');
+                }
+            );
+        }
+
+        // -------------------------------------------------------------
+        // 11. 全域彈窗：一鍵撥號緊急聯絡卡
+        // -------------------------------------------------------------
+        function getEmergencyCardData() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.EMERGENCY) || JSON.stringify(DEFAULT_EMERGENCY));
+        }
+
+        function renderEmergencyCard() {
+            const data = getEmergencyCardData();
+            document.getElementById('ec-view-name').textContent = data.name || '未填寫';
+            document.getElementById('ec-view-blood').textContent = data.blood || '未填寫';
+            document.getElementById('ec-view-allergy').textContent = data.allergy || '無';
+
+            document.getElementById('ec-view-c1-role').textContent = data.c1Role || '緊急聯絡人 1';
+            document.getElementById('ec-view-c1-phone-label').textContent = data.c1Phone || '未設定電話';
+            document.getElementById('ec-view-c1-tel').href = `tel:${(data.c1Phone || '').replace(/[^0-9+*#]/g, '')}`;
+
+            document.getElementById('ec-view-c2-role').textContent = data.c2Role || '緊急聯絡人 2';
+            document.getElementById('ec-view-c2-phone-label').textContent = data.c2Phone || '未設定電話';
+            document.getElementById('ec-view-c2-tel').href = `tel:${(data.c2Phone || '').replace(/[^0-9+*#]/g, '')}`;
+        }
+
+        function openEmergencyModal() {
+            renderEmergencyCard();
+            document.getElementById('emergency-view-panel').classList.remove('hidden');
+            document.getElementById('emergency-edit-panel').classList.add('hidden');
+            document.getElementById('btn-toggle-ec-edit').textContent = '✏️ 編輯資料';
+            document.getElementById('emergency-modal').classList.remove('hidden');
+        }
+
+        function closeEmergencyModal() {
+            document.getElementById('emergency-modal').classList.add('hidden');
+        }
+
+        function toggleEmergencyEditMode() {
+            const viewPanel = document.getElementById('emergency-view-panel');
+            const editPanel = document.getElementById('emergency-edit-panel');
+            const toggleBtn = document.getElementById('btn-toggle-ec-edit');
+
+            if (editPanel.classList.contains('hidden')) {
+                const data = getEmergencyCardData();
+                document.getElementById('ec-input-name').value = data.name || '';
+                document.getElementById('ec-input-blood').value = data.blood || '';
+                document.getElementById('ec-input-allergy').value = data.allergy || '';
+                document.getElementById('ec-input-c1-role').value = data.c1Role || '';
+                document.getElementById('ec-input-c1-phone').value = data.c1Phone || '';
+                document.getElementById('ec-input-c2-role').value = data.c2Role || '';
+                document.getElementById('ec-input-c2-phone').value = data.c2Phone || '';
+
+                viewPanel.classList.add('hidden');
+                editPanel.classList.remove('hidden');
+                toggleBtn.textContent = '👀 返回檢視';
+            } else {
+                editPanel.classList.add('hidden');
+                viewPanel.classList.remove('hidden');
+                toggleBtn.textContent = '✏️ 編輯資料';
+            }
+        }
+
+        function saveEmergencyCard() {
+            const updated = {
+                name: document.getElementById('ec-input-name').value.trim() || '未填寫',
+                blood: document.getElementById('ec-input-blood').value.trim() || '未填寫',
+                allergy: document.getElementById('ec-input-allergy').value.trim() || '無',
+                c1Role: document.getElementById('ec-input-c1-role').value.trim() || '緊急聯絡人 1',
+                c1Phone: document.getElementById('ec-input-c1-phone').value.trim() || '',
+                c2Role: document.getElementById('ec-input-c2-role').value.trim() || '緊急聯絡人 2',
+                c2Phone: document.getElementById('ec-input-c2-phone').value.trim() || ''
+            };
+            localStorage.setItem(STORAGE_KEYS.EMERGENCY, JSON.stringify(updated));
+            renderEmergencyCard();
+            toggleEmergencyEditMode();
+            showToast('🆘 緊急聯絡卡資料已儲存！', '✅');
+            speakChinese('緊急聯絡卡資料已儲存');
+        }
+
+        // -------------------------------------------------------------
+        // 12. 共用防呆確認 Modal 與大型 Toast 提示橫幅
+        // -------------------------------------------------------------
+        function showToast(message, icon = '✅') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-msg').textContent = message;
+
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3800);
+        }
+
+        function openConfirmModal(title, bodyText, onConfirmCallback) {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-body').textContent = bodyText;
+
+            const oldBtn = document.getElementById('confirm-modal-ok');
+            const newBtn = oldBtn.cloneNode(true);
+            oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+
+            newBtn.addEventListener('click', () => {
+                closeConfirmModal();
+                if (typeof onConfirmCallback === 'function') {
+                    onConfirmCallback();
+                }
+            });
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
